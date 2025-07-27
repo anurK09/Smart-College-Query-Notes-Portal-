@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login - Smart Query</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>🔐 Admin Login</h1>
+
+    <input type="text" id="username" placeholder="Username" />
+    <input type="password" id="password" placeholder="Password" />
+    <button onclick="adminLogin()">Login</button>
+
+    <p id="loginMsg"></p>
+  </div>
+
+  <script>
+    const adminLogin = async () => {
+      const username = document.getElementById("username").value;
+      const password = document.getElementById("password").value;
+
+      const res = await fetch("http://localhost:5000/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+
+      const data = await res.json();
+
+      if (data.token) {
+        localStorage.setItem("adminToken", data.token);
+        window.location.href = "admin.html"; // Go to dashboard
+      } else {
+        document.getElementById("loginMsg").innerText = data.error || "Login failed";
+      }
+    };
+  </script>
+<p style="text-align:center; margin-top: 20px;">
+  <a href="index.html">← Back to Student Page</a>
+</p>
+
+</body>
+</html>

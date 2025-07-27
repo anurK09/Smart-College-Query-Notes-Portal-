@@ -1,0 +1,649 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard - Smart Query</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <div style="text-align: right;">
+  <button onclick="logout()">Logout</button>
+  <a href="index.html" style="margin-left: 10px;">🏠 Home</a>
+</div>
+
+    <h1>📋 Admin Dashboard</h1> -->
+
+    <!-- Unanswered Questions -->
+<!--     <section>
+      <h2>Unanswered Questions</h2>
+      <div id="questionsList"></div>
+    </section> -->
+
+    <!-- Upload Notes -->
+<!--     <section>
+      <h2>Upload Notes</h2>
+      <input type="text" id="subject" placeholder="Subject (e.g., OOPs)" />
+      <input type="text" id="unit" placeholder="Unit (e.g., 2)" />
+      <input type="text" id="driveLink" placeholder="OR Google Drive Link" />
+      <input type="file" id="fileUpload" />
+      <button type="button" onclick="uploadNotes()">Upload</button>
+
+      
+    </section>
+    <p id="uploadMsg" style="text-align: center; font-weight: bold;"></p>
+  </div>
+
+  <script>
+  let activeQuestionId = null;
+
+const prepareNoteUpload = (questionId, questionText) => {
+  activeQuestionId = questionId;
+
+  const subjectInput = document.getElementById("subject");
+  const unitInput = document.getElementById("unit");
+
+  const lower = questionText.toLowerCase();
+  const match = lower.match(/need notes for (.+) unit (\d+)/);
+
+  if (match) {
+    subjectInput.value = match[1].trim();
+    unitInput.value = match[2].trim();
+  }
+
+  alert("Note upload section pre-filled. Make sure to upload for this question.");
+};
+
+    const token = localStorage.getItem("adminToken");
+    if (!token) window.location.href = "login.html";
+
+    // Load unanswered questions
+    const loadQuestions = async () => {
+      const res = await fetch("http://localhost:5000/api/admin/questions/unanswered", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await res.json();
+      const list = document.getElementById("questionsList");
+      list.innerHTML = "";
+
+      data.forEach((q) => {
+        const div = document.createElement("div");
+        div.innerHTML = `
+  <p><b>${q.questionText}</b></p>
+  <input type="text" placeholder="Your answer..." id="ans-${q._id}" />
+  <button onclick="submitAnswer('${q._id}')">Submit</button>
+  <button onclick="prepareNoteUpload('${q._id}', '${q.questionText}')">📎 Upload Notes for this</button>
+  <hr />
+`;
+
+        list.appendChild(div);
+      });
+    };
+
+    const submitAnswer = async (id) => {
+  const answer = document.getElementById(`ans-${id}`).value;
+
+  try {
+    const res = await fetch("http://localhost:5000/api/admin/answer", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ questionId: id, answer }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.message || "Failed to save answer");
+    }
+
+    alert(data.message || "Answer saved");
+    loadQuestions(); // refresh
+  } catch (err) {
+    console.error("❌ Submit error:", err);
+    alert(err.message || "Something went wrong.");
+  }
+};
+
+
+  const uploadNotes = async () => {
+  console.log("📤 Upload function triggered");
+
+  const subject = document.getElementById("subject").value.trim();
+  const unit = document.getElementById("unit").value.trim();
+  const link = document.getElementById("driveLink").value.trim();
+  const file = document.getElementById("fileUpload").files[0];
+  const msg = document.getElementById("uploadMsg");
+
+  if (!subject || !unit || (!link && !file)) {
+    msg.innerText = "Please provide subject, unit, and either a file or a link.";
+    msg.style.color = "red";
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("subject", subject);
+  formData.append("unit", unit);
+  if (link) formData.append("link", link);
+  if (file) formData.append("file", file);
+   if (activeQuestionId) formData.append("questionId", activeQuestionId);
+
+  try {
+    const res = await fetch("http://localhost:5000/api/admin/upload-notes", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      body: formData,
+    });
+
+    const contentType = res.headers.get("content-type");
+    let data = {};
+    if (contentType && contentType.includes("application/json")) {
+      data = await res.json();
+    } else {
+      const text = await res.text();
+      console.warn("⚠️ Non-JSON response:", text);
+      throw new Error("Server sent invalid response");
+    }
+
+    console.log("📥 Upload Response:", data);
+
+    if (res.ok) {
+      msg.innerText = data.message || "Note uploaded!";
+      msg.style.color = "green";
+      // Clear inputs
+activeQuestionId = null;
+      document.getElementById("subject").value = "";
+      document.getElementById("unit").value = "";
+      document.getElementById("driveLink").value = "";
+      document.getElementById("fileUpload").value = "";
+      loadQuestions();
+
+    } else {
+      msg.innerText = data.error || "Upload failed.";
+      msg.style.color = "red";
+    }
+  } catch (error) {
+    console.error("❌ Upload Error:", error);
+    msg.innerText = "Something went wrong. Try again.";
+    msg.style.color = "red";
+  }
+
+  // 👇 Message visible for at least 4 seconds
+  setTimeout(() => {
+    msg.innerText = "";
+  }, 1000000);
+};
+
+    // Load on page start
+    loadQuestions();
+    const logout = () => {
+  localStorage.removeItem("adminToken");
+  window.location.href = "login.html";
+};
+   
+  </script>
+</body>
+</html> -->
+
+
+
+
+
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <div style="text-align: right;">
+      <button onclick="logout()">Logout</button>
+      <a href="index.html" style="margin-left: 10px;">🏠 Home</a>
+    </div>
+
+    <h1>📋 Admin Dashboard</h1> -->
+
+    <!-- Unanswered Questions -->
+    <!-- <section>
+      <h2>Unanswered Questions</h2>
+      <div id="questionsList"></div>
+    </section> -->
+
+    <!-- Upload Notes -->
+    <!-- <section>
+      <h2>Upload Notes</h2>
+      <input type="text" id="subject" placeholder="Subject (e.g., OOPs)" />
+      <input type="text" id="unit" placeholder="Unit (e.g., 2)" />
+      <input type="text" id="driveLink" placeholder="OR Google Drive Link" />
+      <input type="file" id="fileUpload" accept=".pdf,.doc,.docx" />
+      <button type="button" onclick="uploadNotes()">Upload</button>
+    </section>
+    <p id="uploadMsg" style="text-align: center; font-weight: bold;"></p>
+  </div> -->
+
+  <script>
+    // Global variables
+    // let activeQuestionId = null;
+    // const token = localStorage.getItem("adminToken");
+    
+    // Redirect if not logged in
+    // if (!token) {
+    //   window.location.href = "login.html";
+    //   return;
+    // }
+
+    // DOM elements
+    // const questionsList = document.getElementById("questionsList");
+    // const subjectInput = document.getElementById("subject");
+    // const unitInput = document.getElementById("unit");
+    // const driveLinkInput = document.getElementById("driveLink");
+    // const fileUploadInput = document.getElementById("fileUpload");
+    // const uploadMsg = document.getElementById("uploadMsg");
+
+    // Initialize on page load
+    // document.addEventListener('DOMContentLoaded', () => {
+    //   verifyTokenAndLoadQuestions();
+    // });
+
+    // Verify token and load questions
+    // async function verifyTokenAndLoadQuestions() {
+    //   try {
+        // Verify token validity first
+        // const verifyRes = await fetch("http://localhost:5000/api/admin/auth-test", {
+        //   headers: { Authorization: `Bearer ${token}` }
+        // });
+        
+        // if (!verifyRes.ok) {
+        //   throw new Error("Invalid or expired token");
+        // }
+        
+        // Token is valid, load questions
+    //     await loadQuestions();
+    //   } catch (err) {
+    //     console.error("Authentication error:", err);
+    //     alert("Session expired. Please login again.");
+    //     logout();
+    //   }
+    // }
+
+    // Prepare note upload for specific question
+    // function prepareNoteUpload(questionId, questionText) {
+    //   activeQuestionId = questionId;
+    //   const lowerText = questionText.toLowerCase();
+    //   const match = lowerText.match(/need notes for (.+) unit (\d+)/);
+
+    //   if (match) {
+    //     subjectInput.value = match[1].trim();
+    //     unitInput.value = match[2].trim();
+    //   }
+
+    //   alert("Note upload section pre-filled. Make sure to upload for this question.");
+    // }
+
+    // Load unanswered questions
+    // async function loadQuestions() {
+    //   try {
+    //     const res = await fetch("http://localhost:5000/api/admin/questions/unanswered", {
+    //       headers: { Authorization: `Bearer ${token}` }
+    //     });
+        
+    //     if (!res.ok) throw new Error('Failed to load questions');
+        
+    //     const data = await res.json();
+    //     questionsList.innerHTML = "";
+
+    //     if (data.length === 0) {
+    //       questionsList.innerHTML = "<p>No unanswered questions found.</p>";
+    //       return;
+    //     }
+
+    //     data.forEach(q => {
+    //       const div = document.createElement("div");
+    //       div.className = "question-item";
+    //       div.innerHTML = `
+    //         <p><b>${q.questionText}</b></p>
+    //         <input type="text" placeholder="Your answer..." id="ans-${q._id}" />
+    //         <button onclick="submitAnswer('${q._id}')">Submit Answer</button>
+    //         <button onclick="prepareNoteUpload('${q._id}', '${q.questionText}')">📎 Upload Notes</button>
+    //         <hr />
+    //       `;
+    //       questionsList.appendChild(div);
+    //     });
+    //   } catch (err) {
+    //     console.error("Load questions error:", err);
+    //     alert("Failed to load questions. Please try again.");
+    //   }
+    // }
+
+    // Submit answer to a question
+    // async function submitAnswer(id) {
+    //   const answer = document.getElementById(`ans-${id}`).value.trim();
+    //   if (!answer) {
+    //     alert("Please enter an answer");
+    //     return;
+    //   }
+
+    //   try {
+    //     const res = await fetch("http://localhost:5000/api/admin/answer", {
+    //       method: "POST",
+    //       headers: {
+    //         "Content-Type": "application/json",
+    //         Authorization: `Bearer ${token}`
+    //       },
+    //       body: JSON.stringify({ questionId: id, answer })
+    //     });
+
+    //     const data = await res.json();
+    //     if (!res.ok) throw new Error(data.message || "Failed to save answer");
+
+    //     alert(data.message || "Answer saved successfully");
+    //     await loadQuestions(); // refresh the list
+    //   } catch (err) {
+    //     console.error("Submit error:", err);
+    //     alert(err.message || "Failed to submit answer");
+    //   }
+    // }
+
+    // Upload notes
+    // async function uploadNotes() {
+    //   const subject = subjectInput.value.trim();
+    //   const unit = unitInput.value.trim();
+    //   const link = driveLinkInput.value.trim();
+    //   const file = fileUploadInput.files[0];
+
+    //   if (!subject || !unit || (!link && !file)) {
+    //     showUploadMessage("Please provide subject, unit, and either a file or a link.", "red");
+    //     return;
+    //   }
+
+    //   const formData = new FormData();
+    //   formData.append("subject", subject);
+    //   formData.append("unit", unit);
+    //   if (link) formData.append("link", link);
+    //   if (file) formData.append("file", file);
+    //   if (activeQuestionId) formData.append("questionId", activeQuestionId);
+
+    //   try {
+    //     showUploadMessage("Uploading...", "blue");
+        
+    //     const res = await fetch("http://localhost:5000/api/admin/upload-notes", {
+    //       method: "POST",
+    //       headers: { Authorization: `Bearer ${token}` },
+    //       body: formData
+    //     });
+
+    //     const data = await res.json();
+        
+    //     if (!res.ok) throw new Error(data.error || "Upload failed");
+
+    //     showUploadMessage(data.message || "Note uploaded successfully!", "green");
+    //     resetUploadForm();
+    //     await loadQuestions(); // Refresh questions list
+    //   } catch (error) {
+    //     console.error("Upload error:", error);
+    //     showUploadMessage(error.message || "Upload failed. Please try again.", "red");
+    //   }
+    // }
+
+    // Helper function to show upload messages
+    // function showUploadMessage(message, color) {
+    //   uploadMsg.innerText = message;
+    //   uploadMsg.style.color = color;
+    //   setTimeout(() => {
+    //     if (uploadMsg.innerText === message) {
+    //       uploadMsg.innerText = "";
+    //     }
+    //   }, 5000);
+    // }
+
+    // // Reset upload form fields
+    // function resetUploadForm() {
+    //   activeQuestionId = null;
+    //   subjectInput.value = "";
+    //   unitInput.value = "";
+    //   driveLinkInput.value = "";
+    //   fileUploadInput.value = "";
+    // }
+
+    // Logout function
+    // function logout() {
+//       localStorage.removeItem("adminToken");
+//       window.location.href = "login.html";
+//     }
+  // </script>
+<!-- // </body>
+// </html> -->
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard - Smart Query</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <div style="text-align: right;">
+      <button id="logoutButton">Logout</button>
+      <a href="index.html" style="margin-left: 10px;">🏠 Home</a>
+    </div>
+
+    <h1>📋 Admin Dashboard</h1>
+
+    <!-- Unanswered Questions -->
+    <section>
+      <h2>Unanswered Questions</h2>
+      <div id="questionsList"></div>
+    </section>
+
+    <!-- Upload Notes -->
+    <section>
+      <h2>Upload Notes</h2>
+      <input type="text" id="subject" placeholder="Subject (e.g., OOPs)" />
+      <input type="text" id="unit" placeholder="Unit (e.g., 2)" />
+      <input type="text" id="driveLink" placeholder="OR Google Drive Link" />
+      <input type="file" id="fileUpload" />
+      <button type="button" id="uploadButton">Upload</button>
+    </section>
+    <p id="uploadMsg" style="text-align: center; font-weight: bold;"></p>
+  </div>
+
+  <script>
+    // Global variables
+    let activeQuestionId = null;
+    const token = localStorage.getItem("adminToken");
+    
+    // DOM elements
+    const questionsList = document.getElementById("questionsList");
+    const subjectInput = document.getElementById("subject");
+    const unitInput = document.getElementById("unit");
+    const driveLinkInput = document.getElementById("driveLink");
+    const fileUploadInput = document.getElementById("fileUpload");
+    const uploadMsg = document.getElementById("uploadMsg");
+    const logoutButton = document.getElementById("logoutButton");
+    const uploadButton = document.getElementById("uploadButton");
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!token) {
+        window.location.href = "login.html";
+        return; // This is the correct place for a return statement
+      }
+      loadQuestions();
+    });
+
+    // Event listeners
+    logoutButton.addEventListener('click', logout);
+    uploadButton.addEventListener('click', uploadNotes);
+
+    // Prepare note upload for specific question
+    function prepareNoteUpload(questionId, questionText) {
+      activeQuestionId = questionId;
+      const lowerText = questionText.toLowerCase();
+      const match = lowerText.match(/need notes for (.+) unit (\d+)/);
+
+      if (match) {
+        subjectInput.value = match[1].trim();
+        unitInput.value = match[2].trim();
+      }
+
+      alert("Note upload section pre-filled. Make sure to upload for this question.");
+    }
+
+    // Load unanswered questions
+    async function loadQuestions() {
+      try {
+        const res = await fetch("http://localhost:5000/api/admin/questions/unanswered", {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        
+        if (!res.ok) throw new Error('Failed to load questions');
+        
+        const data = await res.json();
+        questionsList.innerHTML = "";
+
+        data.forEach(q => {
+          const div = document.createElement("div");
+          div.innerHTML = `
+            <p><b>${q.questionText}</b></p>
+            <input type="text" placeholder="Your answer..." id="ans-${q._id}" />
+            <button onclick="submitAnswer('${q._id}')">Submit</button>
+            <button onclick="prepareNoteUpload('${q._id}', '${q.questionText}')">📎 Upload Notes for this</button>
+            <hr />
+          `;
+          questionsList.appendChild(div);
+        });
+      } catch (err) {
+        console.error("Load questions error:", err);
+        alert("Failed to load questions");
+      }
+    }
+
+    // Submit answer to a question
+    async function submitAnswer(id) {
+      const answer = document.getElementById(`ans-${id}`).value;
+
+      try {
+        const res = await fetch("http://localhost:5000/api/admin/answer", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ questionId: id, answer }),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.message || "Failed to save answer");
+        }
+
+        alert(data.message || "Answer saved");
+        loadQuestions(); // refresh
+      } catch (err) {
+        console.error("Submit error:", err);
+        alert(err.message || "Something went wrong.");
+      }
+    }
+
+    // Upload notes
+    async function uploadNotes() {
+      const subject = subjectInput.value.trim();
+      const unit = unitInput.value.trim();
+      const link = driveLinkInput.value.trim();
+      const file = fileUploadInput.files[0];
+
+      if (!subject || !unit || (!link && !file)) {
+        showUploadMessage("Please provide subject, unit, and either a file or a link.", "red");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("subject", subject);
+      formData.append("unit", unit);
+      if (link) formData.append("link", link);
+      if (file) formData.append("file", file);
+      if (activeQuestionId) formData.append("questionId", activeQuestionId);
+
+      try {
+        const res = await fetch("http://localhost:5000/api/admin/upload-notes", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          body: formData,
+        });
+
+        const contentType = res.headers.get("content-type");
+        let data = {};
+        if (contentType && contentType.includes("application/json")) {
+          data = await res.json();
+        } else {
+          const text = await res.text();
+          console.warn("⚠️ Non-JSON response:", text);
+          throw new Error("Server sent invalid response");
+        }
+
+        console.log("📥 Upload Response:", data);
+
+        if (res.ok) {
+          showUploadMessage(data.message || "Note uploaded!", "green");
+          // Clear inputs
+          activeQuestionId = null;
+          subjectInput.value = "";
+          unitInput.value = "";
+          driveLinkInput.value = "";
+          fileUploadInput.value = "";
+          loadQuestions();
+        } else {
+          showUploadMessage(data.error || "Upload failed.", "red");
+        }
+      } catch (error) {
+        console.error("❌ Upload Error:", error);
+        showUploadMessage("Something went wrong. Try again.", "red");
+      }
+    }
+
+    // Helper function to show upload messages
+    function showUploadMessage(message, color) {
+      uploadMsg.innerText = message;
+      uploadMsg.style.color = color;
+      setTimeout(() => {
+        uploadMsg.innerText = "";
+      }, 4000);
+    }
+
+    // Logout function
+    function logout() {
+      localStorage.removeItem("adminToken");
+      window.location.href = "login.html";
+    }
+
+    // Make functions available globally for inline event handlers
+    window.prepareNoteUpload = prepareNoteUpload;
+    window.submitAnswer = submitAnswer;
+  </script>
+</body>
+</html>

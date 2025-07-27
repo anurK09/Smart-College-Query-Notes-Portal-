@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Query - Student</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>🎓 Smart Query Resolver</h1>
+
+    <!-- Ask a Question -->
+    <section>
+      <h2>Ask a Question</h2>
+      <input type="text" id="questionInput" placeholder="e.g., When is lab submission?" />
+      <button onclick="askQuestion()">Submit</button>
+      <p id="questionMsg"></p>
+    </section>
+
+    <!-- Request Notes -->
+    <section>
+      <h2>Request Notes</h2>
+      <input type="text" id="subjectInput" placeholder="Subject (e.g., OOPs)" />
+      <input type="text" id="unitInput" placeholder="Unit Number (e.g., 2)" />
+      <button onclick="requestNotes()">Request</button>
+      <p id="noteResult"></p>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+<p style="text-align:center; margin-top: 20px;">
+  <a href="login.html">🔐 Admin Login</a>
+</p>
+
+</html>
