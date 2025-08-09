@@ -49,7 +49,7 @@ mongoose.connect(process.env.MONGO_URI, {
     // Check if admin already exists
     const existingAdmin = await Admin.findOne({ 
       $or: [
-        { email: "anur22aiml@cmrit.ac.in" },
+        { email: "yayahahaanu@gmail.com" },
         { username: "admin" }
       ]
     });
@@ -64,7 +64,7 @@ mongoose.connect(process.env.MONGO_URI, {
     // Create new admin
     const hashedPassword = await bcrypt.hash("admin123", 12);
     const admin = new Admin({ 
-      email: "anur22aiml@cmrit.ac.in",
+      email: "yayahahaanu@gmail.com",
       username: "admin", 
       password: hashedPassword,
       createdAt: new Date()

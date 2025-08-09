@@ -1,4 +1,3 @@
-// routes/testRoutes.js
 const express = require('express');
 const router = express.Router();
 const { verifyToken, isAdmin, isStudent } = require('../middleware/auth');
@@ -10,7 +9,6 @@ router.get('/protected', verifyToken, (req, res) => {
     user: req.user 
   });
 });
-
 // Admin-only test
 router.get('/admin-test', verifyToken, isAdmin, (req, res) => {
   res.json({ 
@@ -27,4 +25,4 @@ router.get('/student-test', verifyToken, isStudent, (req, res) => {
   });
 });
 
-module.exports = router;
+module.exports = router; 
